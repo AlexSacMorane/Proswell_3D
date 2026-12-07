@@ -294,5 +294,36 @@ def blob_bin(dict_user, dict_sample):
                                      1-M_anhydrite_pp, # clay
                                     ])
 
+#------------------------------------------------------------------------------------------------------------------------------------------#
+
+def blob(dict_user, dict_sample):
+    '''
+    Generate the IC for the simulation.
+    The blob is used to generate the distribution of the mineral
+    '''
+    # generate the pattern of the anhydrite
+    M_anhydrite_brut = ps.generators.blobs(shape = [dict_user['dim_x'], dict_user['dim_y'], dict_user['dim_z']],\
+                                           blobiness = dict_user['blobiness'],\
+                                           periodic = True)
+    # translate the threshold to get the desired volume fraction
+    d_threshold = dict_user['f_anhydrite']-0.5
+    raise ValueError('be clever on the estimation of the translation of the threshold')
+    M_anhydrite_brut = M_anhydrite_brut + d_threshold
+
+    # verify that the values are between 0 and 1
+    M_anhydrite_brut[M_anhydrite_brut>1] = 1
+    M_anhydrite_brut[M_anhydrite_brut<0] = 0
+
+    # Compute the microstructure
+    M_anhydrite_pp = M_anhydrite_brut.copy()
+
+    # recompute the volume fraction of the anhydrite
+    dict_user['f_anhydrite_pp'] = np.mean(M_anhydrite_pp)
+
+    # preparation of the mineral maps
+    dict_sample['L_phi'] = np.array([np.zeros((dict_user['dim_x'], dict_user['dim_y'], dict_user['dim_z'])), # pore
+                                     M_anhydrite_pp, # anhydrite
+                                     1-M_anhydrite_pp, # clay
+                                    ])
     
     
