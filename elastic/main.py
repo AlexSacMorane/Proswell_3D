@@ -89,9 +89,14 @@ def convert_to_tiff(field):
 
 dict_user, dict_sample = get_parameters()
 
+L_f_anhydrite_save = dict_user.pop('L_f_anhydrite')
+flag_vtk_save = dict_user.pop('flag_vtk')
+
+
+
 
 # iterate on f_anhydrite
-for f_anhydrite in dict_user['L_f_anhydrite']:
+for f_anhydrite in L_f_anhydrite_save:
     dict_user['f_anhydrite'] = f_anhydrite  
 
     print('\nSimulation for f_anhydrite = ', f_anhydrite)
@@ -205,7 +210,8 @@ for f_anhydrite in dict_user['L_f_anhydrite']:
         # output
 
         # write the sample in a vtk file 
-        if dict_user['flag_vtk']:
+        #if dict_user['flag_vtk']:
+        if flag_vtk_save:
             write_multiple_vtk_structured_points(filename='result/results_100h_'+str(int(100*h))+'.vtk',\
                                                     L_arrays=[np.transpose(rebuild_M_sample(dict_user, dict_sample), (2, 1, 0)),\
                                                             np.transpose(dict_sample['L_phi'][0], (2, 1, 0)),\
@@ -234,6 +240,11 @@ for f_anhydrite in dict_user['L_f_anhydrite']:
     #-------------------------------------------------------------------------------
     # close
     #-------------------------------------------------------------------------------
+
+    # clean the dicts
+    dict_sample.pop('L_grid_sig')
+    dict_sample.pop('L_grid_eps')
+    dict_sample.pop('L_phi')
 
     # plot
     fig, ax = plt.subplots(1,1, figsize=(16, 9))
