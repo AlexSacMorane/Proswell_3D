@@ -131,7 +131,17 @@ for f_anhydrite in L_f_anhydrite_save:
             folder_name = '0_DATA/'+dict_user['flag_ic']+'/100f_anhydrite_'+str(int(100*dict_user['f_anhydrite']))+\
                                                         '_10blobiness_'+str(int(10*dict_user['blobiness']))+\
                                                         '_n_'+str(int(i_simu))
-                                                                                                    
+    if dict_user['flag_ic'] == 'blob_trans_p05':
+            i_simu = 1
+            folder_name = '0_DATA/'+dict_user['flag_ic']+'/100f_anhydrite_'+str(int(100*dict_user['f_anhydrite']))+\
+                                                        '_10blobiness_'+str(int(10*dict_user['blobiness']))+\
+                                                        '_n_'+str(int(i_simu))
+            while Path(folder_name).exists():
+                i_simu = i_simu + 1
+                folder_name = '0_DATA/'+dict_user['flag_ic']+'/100f_anhydrite_'+str(int(100*dict_user['f_anhydrite']))+\
+                                                            '_10blobiness_'+str(int(10*dict_user['blobiness']))+\
+                                                            '_n_'+str(int(i_simu))
+                                                                                                        
 
     # check that the folder does not exist
     if Path(folder_name).exists():

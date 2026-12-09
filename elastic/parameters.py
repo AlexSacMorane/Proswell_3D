@@ -31,8 +31,8 @@ def get_parameters():
     # selection of the ic
 
     # available: (homogeneous), 
-    #            blob_bin
-    dict_user['flag_ic'] = 'blob_bin'
+    #            blob_bin, blob_trans_p05
+    dict_user['flag_ic'] = 'blob_trans_p05'
 
     # ----------------------------------
     # parameters for homogeneous
@@ -92,13 +92,25 @@ def get_parameters():
         dict_user['n_int'] = 3  
                 
         # radius of the anhydrite inclusion 
-        dict_user['blobiness'] = 0.1
+        dict_user['blobiness'] = 5
 
         # volume fraction of the anhydrite
-        dict_user['L_f_anhydrite'] = [0.2, 0.2, 0.2,
-                                      0.4, 0.4, 0.4,
-                                      0.6, 0.6, 0.6,
+        dict_user['L_f_anhydrite'] = [0.6,
                                       0.8, 0.8, 0.8]
+
+    # ----------------------------------
+    # parameters for blob_trans_p05
+    if dict_user['flag_ic'] == 'blob_trans_p05':
+        # radius of the anhydrite inclusion 
+        dict_user['blobiness'] = 1
+
+        # volume fraction of the anhydrite
+        # between 0.25 and 0.75
+        dict_user['L_f_anhydrite'] = [0.3, 0.3, 0.3,
+                                      0.4, 0.4, 0.4,
+                                      0.5, 0.5, 0.5,
+                                      0.6, 0.6, 0.6,
+                                      0.7, 0.7, 0.7]
 
     # ---------------------------------------------------------------------
     # FFT simulation 
@@ -120,7 +132,8 @@ def get_parameters():
     dict_user['control_macro'] = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
 
     # hydration degrees to investigate
-    dict_user['L_h'] = np.linspace(0.5, 1, 10)
+    dict_user['L_h'] = np.linspace(0.7, 1, 10)
+
 
     # ---------------------------------------------------------------------
     # outputs
