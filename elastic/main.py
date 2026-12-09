@@ -92,9 +92,6 @@ dict_user, dict_sample = get_parameters()
 L_f_anhydrite_save = dict_user.pop('L_f_anhydrite')
 flag_vtk_save = dict_user.pop('flag_vtk')
 
-
-
-
 # iterate on f_anhydrite
 for f_anhydrite in L_f_anhydrite_save:
     dict_user['f_anhydrite'] = f_anhydrite  
