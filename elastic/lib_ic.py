@@ -303,13 +303,13 @@ def blob_trans_p05(dict_user, dict_sample):
     '''
     Generate the IC for the simulation.
     The blob is used to generate the distribution of the mineral
-    the probability p50 is translated to control the volume fraction of the anhydrite
+    the probability p05 is translated to control the volume fraction of the anhydrite
     '''
     # check the input
     if dict_user['f_anhydrite'] < 0.25 or dict_user['f_anhydrite'] >= 0.75:
         raise ValueError('Check the inputs: f_anhydrite should be between 0.25 and 0.75')
-    # compute p50
-    p50 = 3/2-2*dict_user['f_anhydrite']
+    # compute p05
+    p05 = 3/2-2*dict_user['f_anhydrite']
     
     # generate the pattern of the anhydrite
     M_p_anhydrite = ps.generators.blobs(shape = [dict_user['dim_x'], dict_user['dim_y'], dict_user['dim_z']],\
@@ -322,10 +322,10 @@ def blob_trans_p05(dict_user, dict_sample):
     for i_x in range(dict_user['dim_x']):
         for i_y in range(dict_user['dim_y']):
             for i_z in range(dict_user['dim_z']):
-                if M_p_anhydrite[i_x, i_y, i_z] <= p50: 
-                    M_anhydrite_pp[i_x, i_y, i_z] = 0.5*M_p_anhydrite[i_x, i_y, i_z]/p50
+                if M_p_anhydrite[i_x, i_y, i_z] <= p05: 
+                    M_anhydrite_pp[i_x, i_y, i_z] = 0.5*M_p_anhydrite[i_x, i_y, i_z]/p05
                 else :
-                    M_anhydrite_pp[i_x, i_y, i_z] = 0.5+0.5*(M_p_anhydrite[i_x, i_y, i_z]-p50)/(1-p50)
+                    M_anhydrite_pp[i_x, i_y, i_z] = 0.5+0.5*(M_p_anhydrite[i_x, i_y, i_z]-p05)/(1-p05)
 
     # recompute the volume fraction of the anhydrite
     dict_user['f_anhydrite_pp'] = np.mean(M_anhydrite_pp)
