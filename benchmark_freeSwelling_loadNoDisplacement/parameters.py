@@ -23,9 +23,9 @@ def get_parameters():
     # Mesh description
     # an unit cell of 1-1-1 is considered
 
-    dict_user['dim_x'] = 150
-    dict_user['dim_y'] = 150
-    dict_user['dim_z'] = 150
+    dict_user['dim_x'] = 100
+    dict_user['dim_y'] = 100
+    dict_user['dim_z'] = 100
 
     # ---------------------------------------------------------------------
     # selection of the ic
@@ -70,6 +70,6 @@ def get_parameters():
     # tolerance for the control in stress
     dict_user['control_sigma_tol'] = 1e-3
     # proportional corrector
-    dict_user['control_sigma_k'] = 0.5
+    dict_user['control_sigma_k'] = 0.01
 
     return dict_user, dict_sample
