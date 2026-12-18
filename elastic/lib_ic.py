@@ -35,6 +35,12 @@ def generateIC(dict_user, dict_sample):
     # blob_trans_p05
     if dict_user['flag_ic'] == 'blob_trans_p05':
         blob_trans_p05(dict_user, dict_sample)
+    # snake_trans
+    if dict_user['flag_ic'] == 'snake_trans_bin':
+        snake_trans_bin(dict_user, dict_sample)
+    # snake_trans_grey
+    if dict_user['flag_ic'] == 'snake_trans_grey':
+        snake_trans_grey(dict_user, dict_sample)
 
 #------------------------------------------------------------------------------------------------------------------------------------------#
 
@@ -336,4 +342,273 @@ def blob_trans_p05(dict_user, dict_sample):
                                      1-M_anhydrite_pp, # clay
                                     ])
     
-    
+#------------------------------------------------------------------------------------------------------------------------------------------#
+
+def snake_trans_bin(dict_user, dict_sample):
+    '''
+    Generate the IC for the simulation.
+    A snake is used to generate the distribution of the anhydrite.
+    A transverse isotropy is generated in the sample.
+    '''
+    # generate the sample
+    M_bin = np.zeros((dict_user['dim_x'], dict_user['dim_y'], dict_user['dim_z']))
+    # init the position of the snake
+    L_center_snake = None
+    count = 0
+    # the snake crawls until the anhydrite fraction is reached
+    while np.sum(M_bin)/(dict_user['dim_x']*dict_user['dim_y']*dict_user['dim_z']) < dict_user['f_anhydrite']:
+        if L_center_snake is None:
+            # generate a random position for the head of the snake
+            L_center_snake = []
+            for i_snake in range(dict_user['number_snakes']):
+                if i_snake%2 == 0:
+                    # face x-
+                    center_snake = np.array([0, np.random.rand()*dict_user['dim_x'], np.random.rand()*dict_user['dim_y']])
+                elif i_snake%2 == 1:
+                    # face y-
+                    center_snake = np.array([np.random.rand()*dict_user['dim_x'], 0, np.random.rand()*dict_user['dim_z']])
+                center_snake = center_snake.astype(int)
+                L_center_snake.append(center_snake)
+        else:
+            for i_snake in range(dict_user['number_snakes']):
+                center_snake = L_center_snake[i_snake]
+                if i_snake%2 == 0:
+                    displacement = np.array([1+dict_user['noise'], np.random.randint(0,2*dict_user['noise']+1), np.random.randint(0,2*dict_user['noise']+1)])
+                elif i_snake%2 == 1:
+                    displacement = np.array([np.random.randint(0,2*dict_user['noise']+1), 1+dict_user['noise'], np.random.randint(0,2*dict_user['noise']+1)])
+                displacement.astype(int)
+                displacement = displacement - np.array([dict_user['noise'], dict_user['noise'], dict_user['noise']])
+                center_snake = center_snake + displacement
+                # consider the periodic condition
+                # (x-axis)
+                if center_snake[0] >= dict_user['dim_x'] :
+                    center_snake[0] = center_snake[0] - dict_user['dim_x']
+                if center_snake[0] < 0 :
+                    center_snake[0] = center_snake[0] + dict_user['dim_x']
+                # (y-axis)
+                if center_snake[1] >= dict_user['dim_y'] :
+                    center_snake[1] = center_snake[1] - dict_user['dim_y']
+                if center_snake[1] < 0 :
+                    center_snake[1] = center_snake[1] + dict_user['dim_y']
+                # (z-axis)
+                if center_snake[2] >= dict_user['dim_z'] :
+                    center_snake[2] = center_snake[2] - dict_user['dim_z']
+                if center_snake[2] < 0 :
+                    center_snake[2] = center_snake[2] + dict_user['dim_z']
+                # update
+                L_center_snake[i_snake] = center_snake
+
+        # count the number of steps
+        count += 1
+        if count % 500 == 0:
+            print("Step n", count, " Current anhydrite fraction:", round(np.sum(M_bin)/(dict_user['dim_x']*dict_user['dim_y']*dict_user['dim_z']),2),'/', dict_user['f_anhydrite'])
+        # generate the anhydrite fraction
+        for i_snake in range(dict_user['number_snakes']):
+            center_snake = L_center_snake[i_snake]
+            for i_x in range(int(center_snake[0]-dict_user['radius_snake']-1), int(center_snake[0]+dict_user['radius_snake']+2)):
+                for i_y in range(int(center_snake[1]-dict_user['radius_snake']-1), int(center_snake[1]+dict_user['radius_snake']+2)):
+                    for i_z in range(int(center_snake[2]-dict_user['radius_snake']-1), int(center_snake[2]+dict_user['radius_snake']+2)):
+                        # compute the distance
+                        dist = np.sqrt((i_x-center_snake[0])**2 + (i_y-center_snake[1])**2 + (i_z-center_snake[2])**2)
+                        # if the distance is lower than the radius, assign 0 to the voxel
+                        if dist < dict_user['radius_snake']:
+                            # periodic condition (x-axis)
+                            if i_x >= dict_user['dim_x'] :
+                                i_x_p = i_x - dict_user['dim_x']
+                            elif i_x < 0 :
+                                i_x_p = i_x + dict_user['dim_x']
+                            else :
+                                i_x_p = i_x
+                            # periodic condition (y-axis)
+                            if i_y >= dict_user['dim_y'] :
+                                i_y_p = i_y - dict_user['dim_y']
+                            elif i_y < 0 :
+                                i_y_p = i_y + dict_user['dim_y']
+                            else :
+                                i_y_p = i_y
+                            # periodic condition (z-axis)
+                            if i_z >= dict_user['dim_z'] :
+                                i_z_p = i_z - dict_user['dim_z']
+                            elif i_z < 0 :
+                                i_z_p = i_z + dict_user['dim_z']
+                            else :
+                                i_z_p = i_z
+                            # assign
+                            M_bin[i_x_p, i_y_p, i_z_p] = 1
+
+    #-------------------------------------------------------------------------------
+    # Compute the sdf 
+    #-------------------------------------------------------------------------------
+
+    print("Compute the sdf")
+
+    # Extension of the sample (considering the periodic condition)
+    # this operation is conducted on the 3 axes
+    M_bin_extended = np.zeros((dict_user['dim_x']+2*dict_user['n_int'], dict_user['dim_y']+2*dict_user['n_int'], dict_user['dim_z']+2*dict_user['n_int']))
+    # main sample
+    M_bin_extended[dict_user['n_int']:dict_user['n_int']+dict_user['dim_x'], dict_user['n_int']:dict_user['n_int']+dict_user['dim_y'], dict_user['n_int']:dict_user['n_int']+dict_user['dim_z']] = M_bin
+    # periodicity -x
+    M_bin_extended[:dict_user['n_int'], dict_user['n_int']:dict_user['n_int']+dict_user['dim_y'], dict_user['n_int']:dict_user['n_int']+dict_user['dim_z']] = M_bin[-dict_user['n_int']:, :, :]
+    M_bin_extended[dict_user['n_int']+dict_user['dim_x']:, dict_user['n_int']:dict_user['n_int']+dict_user['dim_y'], dict_user['n_int']:dict_user['n_int']+dict_user['dim_z']] = M_bin[:dict_user['n_int'], :, :]
+    # periodicity -z
+    M_bin_extended[dict_user['n_int']:dict_user['n_int']+dict_user['dim_x'], dict_user['n_int']:dict_user['n_int']+dict_user['dim_y'], :dict_user['n_int']] = M_bin[:, :, -dict_user['n_int']:]
+    # periodicity +z
+    M_bin_extended[dict_user['n_int']:dict_user['n_int']+dict_user['dim_x'], dict_user['n_int']:dict_user['n_int']+dict_user['dim_y'], dict_user['n_int']+dict_user['dim_z']:] = M_bin[:, :, :dict_user['n_int']]
+
+    # periodicity -x-y-z
+    M_bin_extended[:dict_user['n_int'], :dict_user['n_int'], :dict_user['n_int']] = M_bin[-dict_user['n_int']:, -dict_user['n_int']:, -dict_user['n_int']:]
+    # periodicity -x-y+z
+    M_bin_extended[:dict_user['n_int'], :dict_user['n_int'], dict_user['n_int']+dict_user['dim_z']:] = M_bin[-dict_user['n_int']:, -dict_user['n_int']:, :dict_user['n_int']]
+    # periodicity -x+y-z
+    M_bin_extended[:dict_user['n_int'], dict_user['n_int']+dict_user['dim_y']:, :dict_user['n_int']] = M_bin[-dict_user['n_int']:, :dict_user['n_int'], -dict_user['n_int']:]
+    # periodicity -x+y+z
+    M_bin_extended[:dict_user['n_int'], dict_user['n_int']+dict_user['dim_y']:, dict_user['n_int']+dict_user['dim_z']:] = M_bin[-dict_user['n_int']:, :dict_user['n_int'], :dict_user['n_int']]
+    # periodicity +x-y-z
+    M_bin_extended[dict_user['n_int']+dict_user['dim_x']:, :dict_user['n_int'], :dict_user['n_int']] = M_bin[:dict_user['n_int'], -dict_user['n_int']:, -dict_user['n_int']:]
+    # periodicity +x-y+z
+    M_bin_extended[dict_user['n_int']+dict_user['dim_x']:, :dict_user['n_int'], dict_user['n_int']+dict_user['dim_z']:] = M_bin[:dict_user['n_int'], -dict_user['n_int']:, :dict_user['n_int']]
+    # periodicity +x+y-z
+    M_bin_extended[dict_user['n_int']+dict_user['dim_x']:, dict_user['n_int']+dict_user['dim_y']:, :dict_user['n_int']] = M_bin[:dict_user['n_int'], :dict_user['n_int'], -dict_user['n_int']:] 
+    # periodicity +x+y+z
+    M_bin_extended[dict_user['n_int']+dict_user['dim_x']:, dict_user['n_int']+dict_user['dim_y']:, dict_user['n_int']+dict_user['dim_z']:] = M_bin[:dict_user['n_int'], :dict_user['n_int'], :dict_user['n_int']]
+
+    # compute the sdf on the extended sample
+    M_sd_extended = skfmm.distance(M_bin_extended-0.5, dx = np.array([1, 1, 1]))
+
+    # extract the sdf for the original sample
+    M_sd = M_sd_extended[dict_user['n_int']:dict_user['n_int']+dict_user['dim_x'], dict_user['n_int']:dict_user['n_int']+dict_user['dim_y'], dict_user['n_int']:dict_user['n_int']+dict_user['dim_z']]
+
+    #-------------------------------------------------------------------------------
+    # Compute the anhydrite phase
+    #-------------------------------------------------------------------------------
+
+    M_anhydrite_pp = np.zeros((dict_user['dim_x'], dict_user['dim_y'], dict_user['dim_z']))
+    for i_x in range(dict_user['dim_x']):
+        for i_y in range(dict_user['dim_y']):
+            for i_z in range(dict_user['dim_z']):
+                if M_sd[i_x, i_y, i_z] > dict_user['n_int']/2: # inside the grain
+                    M_anhydrite_pp[i_x, i_y, i_z] = 1
+                elif M_sd[i_x, i_y, i_z] < -dict_user['n_int']/2: # outside the grain
+                    M_anhydrite_pp[i_x, i_y, i_z] = 0
+                else : # in the interface
+                    M_anhydrite_pp[i_x, i_y, i_z] = 0.5 + M_sd[i_x, i_y, i_z]/dict_user['n_int']
+
+    #-------------------------------------------------------------------------------
+    # Output
+    #-------------------------------------------------------------------------------
+
+    # recompute the volume fraction of the anhydrite
+    dict_user['f_anhydrite_pp'] = np.mean(M_anhydrite_pp)
+
+    # preparation of the mineral maps
+    dict_sample['L_phi'] = np.array([np.zeros((dict_user['dim_x'], dict_user['dim_y'], dict_user['dim_z'])), # pore
+                                     M_anhydrite_pp, # anhydrite
+                                     1-M_anhydrite_pp, # clay
+                                    ])
+
+#------------------------------------------------------------------------------------------------------------------------------------------#
+
+def snake_trans_grey(dict_user, dict_sample):
+    '''
+    Generate the IC for the simulation.
+    A snake is used to generate the distribution of the anhydrite.
+    A transverse isotropy is generated in the sample.
+    '''
+    # generate the sample
+    M_anhydrite_pp = np.zeros((dict_user['dim_x'], dict_user['dim_y'], dict_user['dim_z']))
+    # init the position of the snake
+    L_center_snake = None
+    count = 0
+    # the snake crawls until the anhydrite fraction is reached
+    while np.sum(M_anhydrite_pp)/(dict_user['dim_x']*dict_user['dim_y']*dict_user['dim_z']) < dict_user['f_anhydrite']:
+        if L_center_snake is None:
+            # generate a random position for the head of the snake
+            L_center_snake = []
+            for i_snake in range(dict_user['number_snakes']):
+                if i_snake%2 == 0:
+                    # face x-
+                    center_snake = np.array([0, np.random.rand()*dict_user['dim_x'], np.random.rand()*dict_user['dim_y']])
+                elif i_snake%2 == 1:
+                    # face y-
+                    center_snake = np.array([np.random.rand()*dict_user['dim_x'], 0, np.random.rand()*dict_user['dim_z']])
+                center_snake = center_snake.astype(int)
+                L_center_snake.append(center_snake)
+        else:
+            for i_snake in range(dict_user['number_snakes']):
+                center_snake = L_center_snake[i_snake]
+                if i_snake%2 == 0:
+                    displacement = np.array([1+dict_user['noise'], np.random.randint(0,2*dict_user['noise']+1), np.random.randint(0,2*dict_user['noise']+1)])
+                elif i_snake%2 == 1:
+                    displacement = np.array([np.random.randint(0,2*dict_user['noise']+1), 1+dict_user['noise'], np.random.randint(0,2*dict_user['noise']+1)])
+                displacement.astype(int)
+                displacement = displacement - np.array([dict_user['noise'], dict_user['noise'], dict_user['noise']])
+                center_snake = center_snake + displacement
+                # consider the periodic condition
+                # (x-axis)
+                if center_snake[0] >= dict_user['dim_x'] :
+                    center_snake[0] = center_snake[0] - dict_user['dim_x']
+                if center_snake[0] < 0 :
+                    center_snake[0] = center_snake[0] + dict_user['dim_x']
+                # (y-axis)
+                if center_snake[1] >= dict_user['dim_y'] :
+                    center_snake[1] = center_snake[1] - dict_user['dim_y']
+                if center_snake[1] < 0 :
+                    center_snake[1] = center_snake[1] + dict_user['dim_y']
+                # (z-axis)
+                if center_snake[2] >= dict_user['dim_z'] :
+                    center_snake[2] = center_snake[2] - dict_user['dim_z']
+                if center_snake[2] < 0 :
+                    center_snake[2] = center_snake[2] + dict_user['dim_z']
+                # update
+                L_center_snake[i_snake] = center_snake
+
+        # count the number of steps
+        count += 1
+        if count % 500 == 0:
+            print("Step n", count, " Current anhydrite fraction:", round(np.sum(M_anhydrite_pp)/(dict_user['dim_x']*dict_user['dim_y']*dict_user['dim_z']),2),'/', dict_user['f_anhydrite'])
+        # generate the anhydrite fraction
+        for i_snake in range(dict_user['number_snakes']):
+            center_snake = L_center_snake[i_snake]
+            for i_x in range(int(center_snake[0]-dict_user['radius_snake']-1), int(center_snake[0]+dict_user['radius_snake']+2)):
+                for i_y in range(int(center_snake[1]-dict_user['radius_snake']-1), int(center_snake[1]+dict_user['radius_snake']+2)):
+                    for i_z in range(int(center_snake[2]-dict_user['radius_snake']-1), int(center_snake[2]+dict_user['radius_snake']+2)):
+                        # compute the distance
+                        dist = np.sqrt((i_x-center_snake[0])**2 + (i_y-center_snake[1])**2 + (i_z-center_snake[2])**2)
+                        # if the distance is lower than the radius, assign 0 to the voxel
+                        if dist < dict_user['radius_snake']:
+                            # periodic condition (x-axis)
+                            if i_x >= dict_user['dim_x'] :
+                                i_x_p = i_x - dict_user['dim_x']
+                            elif i_x < 0 :
+                                i_x_p = i_x + dict_user['dim_x']
+                            else :
+                                i_x_p = i_x
+                            # periodic condition (y-axis)
+                            if i_y >= dict_user['dim_y'] :
+                                i_y_p = i_y - dict_user['dim_y']
+                            elif i_y < 0 :
+                                i_y_p = i_y + dict_user['dim_y']
+                            else :
+                                i_y_p = i_y
+                            # periodic condition (z-axis)
+                            if i_z >= dict_user['dim_z'] :
+                                i_z_p = i_z - dict_user['dim_z']
+                            elif i_z < 0 :
+                                i_z_p = i_z + dict_user['dim_z']
+                            else :
+                                i_z_p = i_z
+                            # assign
+                            M_anhydrite_pp[i_x_p, i_y_p, i_z_p] = M_anhydrite_pp[i_x_p, i_y_p, i_z_p] + dict_user['amplitude_snake'] 
+
+    #-------------------------------------------------------------------------------
+    # Output
+    #-------------------------------------------------------------------------------
+
+    # recompute the volume fraction of the anhydrite
+    dict_user['f_anhydrite_pp'] = np.mean(M_anhydrite_pp)
+
+    # preparation of the mineral maps
+    dict_sample['L_phi'] = np.array([np.zeros((dict_user['dim_x'], dict_user['dim_y'], dict_user['dim_z'])), # pore
+                                    M_anhydrite_pp, # anhydrite
+                                    1-M_anhydrite_pp, # clay
+                                    ])

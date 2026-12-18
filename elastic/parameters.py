@@ -32,7 +32,8 @@ def get_parameters():
 
     # available: (homogeneous), 
     #            blob_bin, blob_trans_p05
-    dict_user['flag_ic'] = 'blob_trans_p05'
+    #            snake_trans_bin, snake_trans_grey
+    dict_user['flag_ic'] = 'snake_trans_grey'
 
     # ----------------------------------
     # parameters for homogeneous
@@ -91,26 +92,54 @@ def get_parameters():
         # interface 
         dict_user['n_int'] = 3  
                 
-        # radius of the anhydrite inclusion 
-        dict_user['blobiness'] = 5
-
-        # volume fraction of the anhydrite
-        dict_user['L_f_anhydrite'] = [0.6,
-                                      0.8, 0.8, 0.8]
+        # affect the aspect of the blob 
+        dict_user['blobiness'] = 1
 
     # ----------------------------------
     # parameters for blob_trans_p05
     if dict_user['flag_ic'] == 'blob_trans_p05':
-        # radius of the anhydrite inclusion 
+        # affect the aspect of the blob
         dict_user['blobiness'] = 1
 
         # volume fraction of the anhydrite
         # between 0.25 and 0.75
-        dict_user['L_f_anhydrite'] = [0.3, 0.3, 0.3,
-                                      0.4, 0.4, 0.4,
-                                      0.5, 0.5, 0.5,
-                                      0.6, 0.6, 0.6,
-                                      0.7, 0.7, 0.7]
+
+    # ----------------------------------
+    # parameters for snake_trans_bin
+    if dict_user['flag_ic'] == 'snake_trans_bin':
+        # number of snakes
+        dict_user['number_snakes'] = 4
+
+        # noise in the snake displacement 
+        dict_user['noise'] = 3 # pixels
+
+        # radius of the snake
+        dict_user['radius_snake'] = 5
+
+        # compute the mesh size
+        m_size_mesh = (1/dict_user['dim_x']/3 + 1/dict_user['dim_y']/3 + 1/dict_user['dim_z']/3)
+        # interface 
+        dict_user['n_int'] = 3  
+
+    # ----------------------------------
+    # parameters for snake_trans_grey
+    if dict_user['flag_ic'] == 'snake_trans_grey':
+        # number of snakes
+        dict_user['number_snakes'] = 4
+
+        # noise in the snake displacement 
+        dict_user['noise'] = 3 # pixels
+
+        # radius of the snake
+        dict_user['radius_snake'] = 5
+
+        # amplitude of the snake
+        dict_user['amplitude_snake'] = 0.05
+          
+
+    # ---------------------------------------------------------------------
+    # volume fraction of the anhydrite
+    dict_user['L_f_anhydrite'] = [0.6]
 
     # ---------------------------------------------------------------------
     # FFT simulation 
@@ -133,6 +162,7 @@ def get_parameters():
 
     # hydration degrees to investigate
     dict_user['L_h'] = np.linspace(0.7, 1, 10)
+
 
 
     # ---------------------------------------------------------------------
