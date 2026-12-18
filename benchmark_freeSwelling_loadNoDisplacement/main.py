@@ -228,10 +228,10 @@ grid_sig, grid_eps = solver(**params)
 #---------------------------------------
 # read stress
 
-dict_sample['m_sigV_retrieveNoDisplacement'].append(np.mean((grid_sig[..., 0]+grid_sig[..., 1]+grid_sig[..., 2])/3))
-dict_sample['mS_sigV_retrieveNoDisplacement'].append(np.mean((0.5*grid_sig[0,:,:, 0]+0.5*grid_sig[-1,:,:, 0]+\
-                                                              0.5*grid_sig[:,0,:, 1]+0.5*grid_sig[:,-1,:, 1]+\
-                                                              0.5*grid_sig[:,:,0, 2]+0.5*grid_sig[:,:,-1, 2])/3))
+dict_sample['m_sigV_retrieveNoDisplacement'] = np.mean((grid_sig[..., 0]+grid_sig[..., 1]+grid_sig[..., 2])/3)
+dict_sample['mS_sigV_retrieveNoDisplacement'] = np.mean((0.5*grid_sig[0,:,:, 0]+0.5*grid_sig[-1,:,:, 0]+\
+                                                         0.5*grid_sig[:,0,:, 1]+0.5*grid_sig[:,-1,:, 1]+\
+                                                         0.5*grid_sig[:,:,0, 2]+0.5*grid_sig[:,:,-1, 2])/3)
 
 #-------------------------------------------------------------------------------
 # Confined swelling
@@ -273,10 +273,10 @@ grid_sig, grid_eps = solver(**params)
 #---------------------------------------
 # Read the mechanical stress
 
-dict_sample['m_sigV_confinedSwelling'].append(np.mean((grid_sig[..., 0]+grid_sig[..., 1]+grid_sig[..., 2])/3))
-dict_sample['mS_sigV_confinedSwelling'].append(np.mean((0.5*grid_sig[0,:,:, 0]+0.5*grid_sig[-1,:,:, 0]+\
-                                                        0.5*grid_sig[:,0,:, 1]+0.5*grid_sig[:,-1,:, 1]+\
-                                                        0.5*grid_sig[:,:,0, 2]+0.5*grid_sig[:,:,-1, 2])/3))
+dict_sample['m_sigV_confinedSwelling'] = np.mean((grid_sig[..., 0]+grid_sig[..., 1]+grid_sig[..., 2])/3)
+dict_sample['mS_sigV_confinedSwelling'] = np.mean((0.5*grid_sig[0,:,:, 0]+0.5*grid_sig[-1,:,:, 0]+\
+                                                   0.5*grid_sig[:,0,:, 1]+0.5*grid_sig[:,-1,:, 1]+\
+                                                   0.5*grid_sig[:,:,0, 2]+0.5*grid_sig[:,:,-1, 2])/3)
   
 #-------------------------------------------------------------------------------
 # Compare the two configurations
