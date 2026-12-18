@@ -185,13 +185,53 @@ while control_sigma_res > dict_user['control_sigma_tol']:
 #---------------------------------------
 # Read the mechanical strains
 
+dict_sample['eps_macro_freeSwelling'] = params["ε_macro"].copy()
+
 #-------------------------------------------------------------------------------
 # Apply mechanical loading to retrieve no displacement
 #-------------------------------------------------------------------------------
 
-# to do
+#---------------------------------------
+# Preparation of the FFT
+
+# assign Young modulus for the hydrating anhydrite
+# gypsum = 30 GPa
+# anhydrite = 90 GPa
+E_hydrating = dict_user['h']*30 + (1-dict_user['h'])*90
+
+# prepare the parameters for the FFT resolution
+params = {}
+# read the microstructures
+params["L_φ"] = dict_sample['L_phi']
+# define the constitutive parameters for the simulation
+params["E"] = dict_user['E'].copy()
+params["E"][1] = E_hydrating
+params["ν"] = dict_user['nu'].copy()
+params["biot"] = dict_user['biot'].copy()
+params["alpha"] = dict_user['alpha'].copy()
+params["μ"] = shear_modulus(params["E"], params["ν"])
+params["κ"] = bulk_modulus(params["μ"], params["ν"])
+# define the macroscopic solicitation
+params["p_macro"] = np.array([0.0]) 
+params["T_macro"] = np.array([0.0]) # no additional chemical dilatation/contraction
+params["ε_macro"] = dict_sample['eps_macro_freeSwelling'] # opposite of the free swelling
 # /!\ read the strain in the free swelling, apply the opposite (modify?)
-# save stress
+# define the tolerance for the resolution
+params["e"] = dict_user['tol_fft']
+
+#---------------------------------------
+# FFT solver (control in displacement)
+
+# call the FFT solver
+grid_sig, grid_eps = solver(**params)
+
+#---------------------------------------
+# read stress
+
+dict_sample['m_sigV_retrieveNoDisplacement'].append(np.mean((grid_sig[..., 0]+grid_sig[..., 1]+grid_sig[..., 2])/3))
+dict_sample['mS_sigV_retrieveNoDisplacement'].append(np.mean((0.5*grid_sig[0,:,:, 0]+0.5*grid_sig[-1,:,:, 0]+\
+                                                              0.5*grid_sig[:,0,:, 1]+0.5*grid_sig[:,-1,:, 1]+\
+                                                              0.5*grid_sig[:,:,0, 2]+0.5*grid_sig[:,:,-1, 2])/3))
 
 #-------------------------------------------------------------------------------
 # Confined swelling
