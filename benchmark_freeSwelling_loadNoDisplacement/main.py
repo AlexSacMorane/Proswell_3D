@@ -282,7 +282,11 @@ dict_sample['mS_sigV_confinedSwelling'].append(np.mean((0.5*grid_sig[0,:,:, 0]+0
 # Compare the two configurations
 #-------------------------------------------------------------------------------
 
+print('free swelling + retrieve no strain')
+print(f'{dict_sample['m_sigV_retrieveNoDisplacement']} (mean on the volume) - {dict_sample['mS_sigV_retrieveNoDisplacement']} (mean on the surface)')
 
+print('confined swelling')
+print(f'{dict_sample['m_sigV_confinedSwelling']} (mean on the volume) - {dict_sample['mS_sigV_confinedSwelling']} (mean on the surface)')
 
 # user
 print('\nEnd of the simulation')
