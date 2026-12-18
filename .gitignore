@@ -8,3 +8,10 @@ elastic/dict
 # benchmark_freeSwelling_loadNoDisplacement
 
 benchmark_freeSwelling_loadNoDisplacement/__pycache__
+
+# test_controlStress_evolutionMicrostructure
+
+test_controlStress_evolutionMicrostructure/__pycache__
+test_controlStress_evolutionMicrostructure/fft
+test_controlStress_evolutionMicrostructure/result
+test_controlStress_evolutionMicrostructure/vtk
