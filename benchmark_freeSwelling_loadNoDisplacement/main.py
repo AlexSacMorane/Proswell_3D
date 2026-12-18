@@ -100,6 +100,8 @@ generateIC(dict_user, dict_sample)
 # Free swelling
 #-------------------------------------------------------------------------------
 
+print('Free swelling of the microstructure\n')
+
 #---------------------------------------
 # Preparation of the FFT
 
@@ -191,6 +193,8 @@ dict_sample['eps_macro_freeSwelling'] = params["ε_macro"].copy()
 # Apply mechanical loading to retrieve no displacement
 #-------------------------------------------------------------------------------
 
+print('Applied opposite strain to retrieve isochoric configuration\n')
+
 #---------------------------------------
 # Preparation of the FFT
 
@@ -214,7 +218,7 @@ params["κ"] = bulk_modulus(params["μ"], params["ν"])
 # define the macroscopic solicitation
 params["p_macro"] = np.array([0.0]) 
 params["T_macro"] = np.array([0.0]) # no additional chemical dilatation/contraction
-params["ε_macro"] = dict_sample['eps_macro_freeSwelling'] # opposite of the free swelling
+params["ε_macro"] = -dict_sample['eps_macro_freeSwelling'] # opposite of the free swelling
 # /!\ read the strain in the free swelling, apply the opposite (modify?)
 # define the tolerance for the resolution
 params["e"] = dict_user['tol_fft']
@@ -232,10 +236,14 @@ dict_sample['m_sigV_retrieveNoDisplacement'] = np.mean((grid_sig[..., 0]+grid_si
 dict_sample['mS_sigV_retrieveNoDisplacement'] = np.mean((0.5*grid_sig[0,:,:, 0]+0.5*grid_sig[-1,:,:, 0]+\
                                                          0.5*grid_sig[:,0,:, 1]+0.5*grid_sig[:,-1,:, 1]+\
                                                          0.5*grid_sig[:,:,0, 2]+0.5*grid_sig[:,:,-1, 2])/3)
+# user 
+print()
 
 #-------------------------------------------------------------------------------
 # Confined swelling
 #-------------------------------------------------------------------------------
+
+print('Isochoric swelling\n')
 
 #---------------------------------------
 # Preparation of the FFT
@@ -282,11 +290,14 @@ dict_sample['mS_sigV_confinedSwelling'] = np.mean((0.5*grid_sig[0,:,:, 0]+0.5*gr
 # Compare the two configurations
 #-------------------------------------------------------------------------------
 
-print('free swelling + retrieve no strain')
-print(f'{dict_sample['m_sigV_retrieveNoDisplacement']} (mean on the volume) - {dict_sample['mS_sigV_retrieveNoDisplacement']} (mean on the surface)')
+# user
+print()
 
-print('confined swelling')
-print(f'{dict_sample['m_sigV_confinedSwelling']} (mean on the volume) - {dict_sample['mS_sigV_confinedSwelling']} (mean on the surface)')
+print('free swelling + retrieve no strain')
+print(f'{round(dict_sample['m_sigV_retrieveNoDisplacement'],3)} GPa (mean on the volume) - {round(dict_sample['mS_sigV_retrieveNoDisplacement'], 3)} GPa (mean on the surface)')
+
+print('isochoric swelling')
+print(f'{round(dict_sample['m_sigV_confinedSwelling'], 3)} GPa (mean on the volume) - {round(dict_sample['mS_sigV_confinedSwelling'], 3)} GPa (mean on the surface)')
 
 # user
 print('\nEnd of the simulation')
