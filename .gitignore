@@ -4,3 +4,7 @@ elastic/0_DATA
 elastic/__pycache__
 elastic/result
 elastic/dict
+
+# benchmark_freeSwelling_loadNoDisplacement
+
+benchmark_freeSwelling_loadNoDisplacement/__pycache__
